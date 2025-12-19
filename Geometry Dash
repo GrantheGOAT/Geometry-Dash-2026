@@ -1,0 +1,103 @@
+geometry-dash-clone/
+│
+├── index.html
+├── style.css
+└── script.js
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Geometry Dash Clone</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Geometry Dash Clone</h1>
+  <p>Press Space/Up/W to jump</p>
+  <canvas id="game" width="1000" height="520"></canvas>
+  <script src="script.js"></script>
+</body>
+</html>
+body {
+  margin: 0;
+  background: #0f0f12;
+  color: #fff;
+  font-family: system-ui;
+  text-align: center;
+}
+
+canvas {
+  display: block;
+  margin: 20px auto;
+  background: linear-gradient(#1a1d2b, #0f0f12);
+  border: 2px solid #2b2f7f;
+}
+
+h1 {
+  color: #43e6a1;
+}
+
+button {
+  background: #2b2f7f;
+  border: none;
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #3c3f9f;
+}
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const groundY = canvas.height - 80;
+
+const player = {
+  x: 160,
+  y: groundY - 44,
+  w: 44,
+  h: 44,
+  vy: 0,
+  gravity: 0.85,
+  jumpStrength: -15.5,
+  onGround: true
+};
+
+function jump() {
+  if (player.onGround) {
+    player.vy = player.jumpStrength;
+    player.onGround = false;
+  }
+}
+
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+    jump();
+  }
+});
+
+function update() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Physics
+  player.vy += player.gravity;
+  player.y += player.vy;
+
+  if (player.y + player.h >= groundY) {
+    player.y = groundY - player.h;
+    player.vy = 0;
+    player.onGround = true;
+  }
+
+  // Draw ground
+  ctx.fillStyle = '#1f2235';
+  ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+
+  // Draw player
+  ctx.fillStyle = '#43e6a1';
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+
+  requestAnimationFrame(update);
+}
+
+update();
